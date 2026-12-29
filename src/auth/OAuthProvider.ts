@@ -30,7 +30,10 @@ import type { Response } from "express";
  */
 
 const ACCESS_TTL_S = 24 * 60 * 60;
-const REFRESH_TTL_S = 30 * 24 * 60 * 60;
+// 180 days: a connector left unused for a month should not silently stop working.
+// Without a revocation store this is also how long a leaked refresh token stays usable —
+// rotate OAUTH_ENCRYPTION_KEY to cut every token short.
+const REFRESH_TTL_S = 180 * 24 * 60 * 60;
 const CODE_TTL_S = 10 * 60;
 const CLIENT_TTL_S = 365 * 24 * 60 * 60;
 
