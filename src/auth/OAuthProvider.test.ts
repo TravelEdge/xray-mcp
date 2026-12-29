@@ -135,6 +135,21 @@ describe("OAuthProvider", () => {
     expect((await p.verifyAccessToken(refreshed.access_token)).extra).toEqual(info.extra);
   });
 
+  it("refresh token still works after 60 days, and dies after 180", async () => {
+    const p = new OAuthProvider(KEY, vi.fn().mockResolvedValue(undefined));
+    const { client, verifier, loginRes } = await registerAndLogin(p);
+    const code = new URL(loginRes.redirectedTo).searchParams.get("code") as string;
+    const tokens = await p.exchangeAuthorizationCode(client, code, verifier, REDIRECT);
+    const refresh = tokens.refresh_token as string;
+
+    const day = 24 * 60 * 60 * 1000;
+    vi.useFakeTimers({ now: Date.now() + 60 * day });
+    await expect(p.exchangeRefreshToken(client, refresh)).resolves.toBeTruthy();
+    vi.setSystemTime(Date.now() + 121 * day);
+    await expect(p.exchangeRefreshToken(client, refresh)).rejects.toThrow();
+    vi.useRealTimers();
+  });
+
   it("rejects codes for a different client and redirect_uri mismatches", async () => {
     const p = new OAuthProvider(KEY, vi.fn().mockResolvedValue(undefined));
     const { client, verifier, loginRes } = await registerAndLogin(p);

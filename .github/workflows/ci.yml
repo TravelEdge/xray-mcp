@@ -20,7 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
+      # Not pnpm/action-setup: the org only allows GitHub-owned and verified actions.
+      - name: Install pnpm
+        run: npm install -g pnpm@9.15.9
 
       - uses: actions/setup-node@v4
         with:
